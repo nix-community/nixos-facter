@@ -85,6 +85,28 @@ This will scan your system and produce a JSON-based report in a file named `fact
 
     See the [nixpkgs documentation](https://search.nixos.org/options?query=facter) for more details.
 
+## Leave out serial numbers
+
+By default, the report contains the serial numbers of devices such as disks and monitors. If you plan to publish the
+report, for example in a public repository, you can pass `--scrub-serials` to leave them out:
+
+```shell
+sudo nix run nixpkgs#nixos-facter -- --scrub-serials -o facter.json
+```
+
+This removes the `serial` field. It also removes device names that can contain a serial number, including everything in
+`/dev/disk/by-id/`.
+
+!!! warning
+
+    Do not use this option if your configuration reads disk names in `/dev/disk/by-id/` from the report, for example to
+    select the disk to install to.
+
+!!! note
+
+    Network interface names that contain a MAC address, such as `enx001122334455`, are kept because the NixOS modules
+    read interface names from the report.
+
 [Nix]: https://nixos.org
 [Numtide]: https://numtide.com
 [Numtide Binary Cache]: https://numtide.cachix.org

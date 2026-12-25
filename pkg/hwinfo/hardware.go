@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -403,6 +404,9 @@ const (
 	BusHost
 )
 
+// serialDeviceNameRegex matches the udev symlinks which can contain a serial number.
+var serialDeviceNameRegex = regexp.MustCompile(`^/dev/[^/]+/by-id/`)
+
 // HardwareDevice represents a hardware component detected in the system.
 type HardwareDevice struct {
 	// Index is a unique index provided by hwinfo, starting at 1
@@ -665,4 +669,10 @@ func NewHardwareDevice(hd *C.hd_t, ephemeral bool) (*HardwareDevice, error) {
 	slices.Sort(result.DriverModules)
 
 	return result, nil
+}
+
+// ScrubSerials removes serial numbers and the device names which can contain them.
+func (d *HardwareDevice) ScrubSerials() {
+	d.Serial = ""
+	d.UnixDeviceNames = slices.DeleteFunc(d.UnixDeviceNames, serialDeviceNameRegex.MatchString)
 }

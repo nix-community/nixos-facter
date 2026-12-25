@@ -49,6 +49,9 @@ type Scanner struct {
 	// such as swap.
 	Ephemeral bool
 
+	// ScrubSerials indicates whether serial numbers should be left out of the report.
+	ScrubSerials bool
+
 	// Features is a list of ProbeFeature types that should be scanned for.
 	Features []hwinfo.ProbeFeature
 }
@@ -100,6 +103,10 @@ func (s *Scanner) Scan() (*Report, error) {
 		if ok {
 			slog.Debug("IOMMU group found", "device", device.SysfsID, "groupID", groupID)
 			device.SysfsIOMMUGroupID = &groupID
+		}
+
+		if s.ScrubSerials {
+			device.ScrubSerials()
 		}
 
 		err = report.Hardware.add(device)
