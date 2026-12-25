@@ -94,8 +94,8 @@ report, for example in a public repository, you can pass `--scrub-serials` to le
 sudo nix run nixpkgs#nixos-facter -- --scrub-serials -o facter.json
 ```
 
-This removes the `serial` field. It also removes device names that can contain a serial number, including everything in
-`/dev/disk/by-id/`.
+This removes the `serial` field and World Wide Names (WWNs), which are unique identifiers assigned to disks by their
+manufacturers. It also removes device names that can contain either of them, including everything in `/dev/disk/by-id/`.
 
 !!! warning
 

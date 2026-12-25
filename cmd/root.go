@@ -37,7 +37,7 @@ func init() {
 	)
 	flag.BoolVar(
 		&scanner.ScrubSerials, "scrub-serials", false,
-		"leave out serial numbers and device names that can contain them",
+		"leave out serial numbers, WWNs and device names that can contain them",
 	)
 	flag.BoolVar(
 		&version, "version", false,
@@ -78,7 +78,7 @@ Flags:
   --ephemeral          capture all ephemeral properties e.g. swap, filesystems and so on
   -h, --help           help for nixos-facter
   -o, --output string  path to write the report
-  --scrub-serials      leave out serial numbers and device names that can contain them
+  --scrub-serials      leave out serial numbers, WWNs and device names that can contain them
   --swap               capture swap entries
   --version            version for nixos-facter
   --log-level string   log level, one of <error|warn|info|debug> (default "info")

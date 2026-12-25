@@ -49,7 +49,7 @@ type Scanner struct {
 	// such as swap.
 	Ephemeral bool
 
-	// ScrubSerials indicates whether serial numbers should be left out of the report.
+	// ScrubSerials indicates whether serial numbers and World Wide Names (WWNs) should be left out of the report.
 	ScrubSerials bool
 
 	// Features is a list of ProbeFeature types that should be scanned for.
