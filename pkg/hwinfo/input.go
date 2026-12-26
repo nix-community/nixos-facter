@@ -4,10 +4,21 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 
 	"github.com/numtide/nixos-facter/pkg/linux/input"
 	"github.com/numtide/nixos-facter/pkg/udev"
 )
+
+// inputDeviceNames returns the device node and the udev symlinks of an input handler, such as event3.
+func inputDeviceNames(sysfsPath string, handler string) ([]string, error) {
+	udevData, err := udev.Read(sysfsPath + "/" + handler)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch udev data for input handler %q of %q: %w", handler, sysfsPath, err)
+	}
+
+	return append([]string{"/dev/input/" + handler}, udevData.DevLinks...), nil
+}
 
 // captureTouchpads scans the input devices and identifies touchpads, returning a slice of HardwareDevice structs or an
 // error.
@@ -134,12 +145,24 @@ func captureTouchpads(deviceIdx uint16) ([]HardwareDevice, error) {
 
 		// todo should we error if no event handler is found?
 		if handler := inputDevice.EventHandler(); handler != "" {
-			hd.UnixDeviceNames = append(hd.UnixDeviceNames, "/dev/input/"+handler)
+			names, err := inputDeviceNames(path, handler)
+			if err != nil {
+				return nil, err
+			}
+
+			hd.UnixDeviceNames = append(hd.UnixDeviceNames, names...)
 		}
 
 		if handler := inputDevice.MouseHandler(); handler != "" {
-			hd.UnixDeviceNames = append(hd.UnixDeviceNames, "/dev/input/ + handler")
+			names, err := inputDeviceNames(path, handler)
+			if err != nil {
+				return nil, err
+			}
+
+			hd.UnixDeviceNames = append(hd.UnixDeviceNames, names...)
 		}
+
+		slices.Sort(hd.UnixDeviceNames)
 
 		hd.Index = deviceIdx
 		result = append(result, hd)

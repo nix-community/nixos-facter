@@ -24,3 +24,16 @@ func TestNewUdevAcpiBus(t *testing.T) {
 	require.NotNil(t, result.Input)
 	require.True(t, result.Input.IsKey)
 }
+
+func TestNewUdevDevLinks(t *testing.T) {
+	t.Parallel()
+
+	result, err := udev.NewUdev(map[string]string{
+		"DEVLINKS": "/dev/input/by-id/usb-touchpad-event-mouse /dev/input/by-path/pci-0000:00:14.0-event-mouse",
+	})
+	require.NoError(t, err)
+	require.Equal(t, []string{
+		"/dev/input/by-id/usb-touchpad-event-mouse",
+		"/dev/input/by-path/pci-0000:00:14.0-event-mouse",
+	}, result.DevLinks)
+}
