@@ -75,3 +75,41 @@ func TestDropEphemeral(t *testing.T) {
 		},
 	}, device)
 }
+
+func TestDropEphemeralSysfsID(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		sysfsID  string
+		expected string
+	}{
+		"i2c touchpad": {
+			sysfsID: "/devices/pci0000:00/0000:00:15.0/i2c_designware.0/i2c-15/i2c-ELAN06E8:00/" +
+				"0018:04F3:332E.0004/input/input19",
+			expected: "/devices/pci0000:00/0000:00:15.0/i2c_designware.0",
+		},
+		"usb touchpad": {
+			sysfsID:  "/devices/pci0000:00/0000:00:14.0/usb3/3-2/3-2:1.2/0003:3434:0861.0003/input/input10",
+			expected: "/devices/pci0000:00/0000:00:14.0/usb3/3-2/3-2:1.2",
+		},
+		"ps/2 touchpad": {
+			sysfsID:  "/devices/platform/i8042/serio1/input/input8",
+			expected: "/devices/platform/i8042/serio1",
+		},
+		"nvme disk": {
+			sysfsID:  "/class/block/nvme0n1",
+			expected: "/class/block/nvme0n1",
+		},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			device := hwinfo.HardwareDevice{SysfsID: tc.sysfsID}
+			device.DropEphemeral()
+
+			require.Equal(t, tc.expected, device.SysfsID)
+		})
+	}
+}

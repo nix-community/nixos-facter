@@ -411,6 +411,12 @@ var serialDeviceNameRegex = regexp.MustCompile(`^/dev/[^/]+/(by-id/|by-path/.*(s
 // ephemeralDeviceNameRegex matches the device names which are numbered in the order the kernel finds the devices.
 var ephemeralDeviceNameRegex = regexp.MustCompile(`^/dev/(disk/by-diskseq/|input/(event|mouse|js)\d+$)`)
 
+// ephemeralSysfsRegex matches a sysfs path from its first I2C adapter (i2c-15), HID device (0018:04F3:332E.0004) or
+// input device (input/input19). Their numbers can change between boots.
+var ephemeralSysfsRegex = regexp.MustCompile(
+	`/(i2c-\d+|[0-9A-F]{4}:[0-9A-F]{4}:[0-9A-F]{4}\.[0-9A-F]{4}|input/input\d+)(/.*)?$`,
+)
+
 // HardwareDevice represents a hardware component detected in the system.
 type HardwareDevice struct {
 	// Index is a unique index provided by hwinfo, starting at 1
@@ -668,8 +674,10 @@ func NewHardwareDevice(hd *C.hd_t) (*HardwareDevice, error) {
 	return result, nil
 }
 
-// DropEphemeral removes the device names which can change between boots.
+// DropEphemeral removes the device names which can change between boots and cuts the sysfs path before its first I2C
+// adapter, HID device or input device.
 func (d *HardwareDevice) DropEphemeral() {
+	d.SysfsID = ephemeralSysfsRegex.ReplaceAllString(d.SysfsID, "")
 	d.UnixDeviceNames = slices.DeleteFunc(d.UnixDeviceNames, ephemeralDeviceNameRegex.MatchString)
 
 	if ephemeralDeviceNameRegex.MatchString(d.UnixDeviceName2) {
