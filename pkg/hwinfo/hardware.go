@@ -12,7 +12,6 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strings"
 )
 
 // ProbeFeature is a type that specifies various hardware probing features.
@@ -409,6 +408,9 @@ const (
 // udev-builtin-path_id.c).
 var serialDeviceNameRegex = regexp.MustCompile(`^/dev/[^/]+/(by-id/|by-path/.*(sas-(exp)?|fc-|ieee1394-)0x)`)
 
+// ephemeralDeviceNameRegex matches the device names which are numbered in the order the kernel finds the devices.
+var ephemeralDeviceNameRegex = regexp.MustCompile(`^/dev/(disk/by-diskseq/|input/(event|mouse|js)\d+$)`)
+
 // HardwareDevice represents a hardware component detected in the system.
 type HardwareDevice struct {
 	// Index is a unique index provided by hwinfo, starting at 1
@@ -556,7 +558,7 @@ type HardwareDevice struct {
 	Label string `json:"label,omitempty"`
 }
 
-func NewHardwareDevice(hd *C.hd_t, ephemeral bool) (*HardwareDevice, error) {
+func NewHardwareDevice(hd *C.hd_t) (*HardwareDevice, error) {
 	if hd == nil {
 		return nil, errors.New("hd is nil")
 	}
@@ -645,13 +647,6 @@ func NewHardwareDevice(hd *C.hd_t, ephemeral bool) (*HardwareDevice, error) {
 		Label:             C.GoString(hd.label),
 	}
 
-	if !ephemeral {
-		// /dev/disk/by-diskseq is not stable, so we remove them
-		result.UnixDeviceNames = slices.DeleteFunc(result.UnixDeviceNames, func(name string) bool {
-			return strings.HasPrefix(name, "/dev/disk/by-diskseq/")
-		})
-	}
-
 	// only set the slot information if the bus type has been set
 	if result.BusType != nil {
 		slot := Slot(hd.slot)
@@ -671,6 +666,15 @@ func NewHardwareDevice(hd *C.hd_t, ephemeral bool) (*HardwareDevice, error) {
 	slices.Sort(result.DriverModules)
 
 	return result, nil
+}
+
+// DropEphemeral removes the device names which can change between boots.
+func (d *HardwareDevice) DropEphemeral() {
+	d.UnixDeviceNames = slices.DeleteFunc(d.UnixDeviceNames, ephemeralDeviceNameRegex.MatchString)
+
+	if ephemeralDeviceNameRegex.MatchString(d.UnixDeviceName2) {
+		d.UnixDeviceName2 = ""
+	}
 }
 
 // ScrubSerials removes serial numbers, World Wide Names (WWNs) and the device names which can contain them.

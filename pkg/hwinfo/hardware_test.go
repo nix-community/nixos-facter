@@ -48,3 +48,30 @@ func TestScrubSerials(t *testing.T) {
 		},
 	}, device)
 }
+
+func TestDropEphemeral(t *testing.T) {
+	t.Parallel()
+
+	device := hwinfo.HardwareDevice{
+		UnixDeviceName2: "/dev/input/mouse0",
+		UnixDeviceNames: []string{
+			"/dev/disk/by-diskseq/1",
+			"/dev/disk/by-path/pci-0000:04:00.0-nvme-1",
+			"/dev/input/by-path/pci-0000:00:15.0-platform-i2c_designware.0-event-mouse",
+			"/dev/input/event14",
+			"/dev/input/js0",
+			"/dev/input/mice",
+			"/dev/input/mouse3",
+		},
+	}
+
+	device.DropEphemeral()
+
+	require.Equal(t, hwinfo.HardwareDevice{
+		UnixDeviceNames: []string{
+			"/dev/disk/by-path/pci-0000:04:00.0-nvme-1",
+			"/dev/input/by-path/pci-0000:00:15.0-platform-i2c_designware.0-event-mouse",
+			"/dev/input/mice",
+		},
+	}, device)
+}
