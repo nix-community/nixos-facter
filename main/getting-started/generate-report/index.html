@@ -571,6 +571,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generate a report
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -587,6 +605,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#leave-out-serial-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leave out serial numbers
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -619,6 +667,25 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#leave-out-serial-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leave out serial numbers
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -814,6 +881,23 @@
 <a id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="p">}</span>
 </code></pre></div></td></tr></table></div>
 <p>See the <a href="https://search.nixos.org/options?query=facter">nixpkgs documentation</a> for more details.</p>
+</div>
+<h2 id="leave-out-serial-numbers">Leave out serial numbers</h2>
+<p>By default, the report contains the serial numbers of devices such as disks and monitors. If you plan to publish the
+report, for example in a public repository, you can pass <code>--scrub-serials</code> to leave them out:</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-4-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1"></a>sudo<span class="w"> </span>nix<span class="w"> </span>run<span class="w"> </span>nixpkgs#nixos-facter<span class="w"> </span>--<span class="w"> </span>--scrub-serials<span class="w"> </span>-o<span class="w"> </span>facter.json
+</code></pre></div></td></tr></table></div>
+<p>This removes the <code>serial</code> field and World Wide Names (WWNs), which are unique identifiers assigned to disks by their
+manufacturers. It also removes device names that can contain either of them, including everything in <code>/dev/disk/by-id/</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Do not use this option if your configuration reads disk names in <code>/dev/disk/by-id/</code> from the report, for example to
+select the disk to install to.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Network interface names that contain a MAC address, such as <code>enx001122334455</code>, are kept because the NixOS modules
+read interface names from the report.</p>
 </div>
 
 
