@@ -81,6 +81,18 @@ pkgs.lib.optionalAttrs pkgs.stdenv.isx86_64 {
               del swap[i]['path']
 
               assert swap[i] == expected[i], f"swap[{i}] != expected[{i}] mismatch: {swap[i]} != {expected[i]}"
+
+      with subtest("Scrub serials"):
+          def serials(hardware):
+              devices = [d for v in hardware.values() if isinstance(v, list) for d in v]
+              return [d['serial'] for d in devices if 'serial' in d] + [
+                  name for d in devices for name in d.get('unix_device_names', []) if '/by-id/' in name
+              ]
+
+          assert serials(report['hardware']), "expected the unscrubbed report to contain serials"
+
+          scrubbed = json.loads(machine.succeed("nixos-facter --scrub-serials"))['hardware']
+          assert not serials(scrubbed), f"expected no serials, got {serials(scrubbed)}"
     '';
   };
 }

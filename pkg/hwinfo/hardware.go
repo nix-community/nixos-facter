@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -403,6 +404,11 @@ const (
 	BusHost
 )
 
+// serialDeviceNameRegex matches the udev symlinks which can contain a serial number or a World Wide Name (WWN).
+// The by-path names of SAS, Fibre Channel and FireWire disks can contain a WWN (see handle_scsi in systemd's
+// udev-builtin-path_id.c).
+var serialDeviceNameRegex = regexp.MustCompile(`^/dev/[^/]+/(by-id/|by-path/.*(sas-(exp)?|fc-|ieee1394-)0x)`)
+
 // HardwareDevice represents a hardware component detected in the system.
 type HardwareDevice struct {
 	// Index is a unique index provided by hwinfo, starting at 1
@@ -665,4 +671,17 @@ func NewHardwareDevice(hd *C.hd_t, ephemeral bool) (*HardwareDevice, error) {
 	slices.Sort(result.DriverModules)
 
 	return result, nil
+}
+
+// ScrubSerials removes serial numbers, World Wide Names (WWNs) and the device names which can contain them.
+func (d *HardwareDevice) ScrubSerials() {
+	d.Serial = ""
+	d.UnixDeviceNames = slices.DeleteFunc(d.UnixDeviceNames, serialDeviceNameRegex.MatchString)
+
+	for _, resource := range d.Resources {
+		if fc, ok := resource.(*ResourceFc); ok {
+			fc.Wwpn = 0
+			fc.WwpnOk = false
+		}
+	}
 }
