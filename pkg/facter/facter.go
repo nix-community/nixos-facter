@@ -80,7 +80,7 @@ func (s *Scanner) Scan() (*Report, error) {
 
 	slog.Debug("scanning hardware", "features", s.Features)
 
-	smbios, devices, err = hwinfo.Scan(s.Features, s.Ephemeral)
+	smbios, devices, err = hwinfo.Scan(s.Features)
 	if err != nil {
 		return nil, fmt.Errorf("failed to scan hardware: %w", err)
 	}
@@ -103,6 +103,10 @@ func (s *Scanner) Scan() (*Report, error) {
 		if ok {
 			slog.Debug("IOMMU group found", "device", device.SysfsID, "groupID", groupID)
 			device.SysfsIOMMUGroupID = &groupID
+		}
+
+		if !s.Ephemeral {
+			device.DropEphemeral()
 		}
 
 		if s.ScrubSerials {

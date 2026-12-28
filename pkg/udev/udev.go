@@ -200,6 +200,7 @@ type Udev struct {
 	Revision    uint16
 	Serial      string
 	SerialShort string
+	DevLinks    []string
 
 	Usb   *Usb
 	Pci   *Pci
@@ -212,6 +213,7 @@ func NewUdev(env map[string]string) (*Udev, error) {
 		Vendor:      env["ID_VENDOR"],
 		Serial:      env["ID_SERIAL"],
 		SerialShort: env["ID_SERIAL_SHORT"],
+		DevLinks:    strings.Fields(env["DEVLINKS"]),
 		Input:       NewUdevInput(env),
 	}
 
